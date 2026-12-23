@@ -282,7 +282,7 @@
 
 .layout-canvas-wrap {
   position: absolute;
-  left: 560px;
+  left: clamp(calc(28vw + 112px), 100% - 500px, 560px);
   top: 40px;
   width: 500px;
   height: 380px;
@@ -358,7 +358,8 @@
 }
 
     .furniture.selected {
-      outline: 3px dashed #8db0df;
+      outline: 3px solid #bd8048;
+      box-shadow: inset 0 0 0 2px #bd8048;
       outline-offset: 4px;
       z-index: 10;
     }
@@ -438,23 +439,38 @@
 
     .controls {
       position: absolute;
+      right: calc(100% + 16px);
+      top: 0;
+      width: 104px;
       display: none;
-      z-index: 20;
-      pointer-events: none;
+      align-items: center;
+      flex-direction: column;
+      gap: 12px;
     }
-
-    .controls.show {
+    .controls.show { display: flex; }
+    .selection-status {
+      width: 100%;
+      text-align: center;
+      font-size: 14px;
+      color: #795438;
+      background: #e5f1ff;
+      border-radius: 14px;
+      padding: 9px 0;
+    }
+    .selection-status strong {
       display: block;
+      font-size: 17px;
+      margin-top: 3px;
+      white-space: nowrap;
     }
-
     .control-btn {
-      position: absolute;
+      touch-action: manipulation;
       width: 54px;
       height: 54px;
       border: none;
       border-radius: 16px;
       background: rgba(255,255,255,0.95);
-      color: #8fb0e0;
+      color: #795438;
       font-size: 28px;
       font-weight: bold;
       box-shadow: 0 4px 10px rgba(120, 100, 80, 0.12);
@@ -468,9 +484,9 @@
 
     .bed-rail-panel {
   position: absolute;
-  left: 32%;
-  top: 70%;
-  width: 38%;
+  left: 0;
+  top: calc(100% + 12px);
+  width: 100%;
   padding: 12px 16px;
   display: none;
   z-index: 20;
@@ -542,42 +558,18 @@
   display: none;
 }
 
-/* 直線柵：縦 */
-.bed-rail.v-rail {
-  width: 8px;
-}
-
-/* 直線柵：横 */
-.bed-rail.h-rail {
-  height: 8px;
-}
-
-/* L字の共通 */
-.bed-rail.lshape {
-  width: 0;
-  height: 0;
-  background: transparent;
-}
-
-.bed-rail.lshape::before,
+/* L字の横棒はベッドの外側へ伸ばす */
+.bed-rail.lshape { border-radius: 0; }
 .bed-rail.lshape::after {
   content: "";
   position: absolute;
+  width: var(--arm);
+  height: var(--bar);
+  bottom: 0;
   background: #111;
 }
-.bed-rail.lshape::before {
-  width: 8px;
-  height: var(--v);
-  left: 0;
-  top: 0;
-}
-
-.bed-rail.lshape::after {
-  width: var(--h);
-  height: 8px;
-  left: var(--hx);
-  top: var(--hy);
-}
+.bed-rail.lshape[data-pos^="left"]::after { right: 100%; }
+.bed-rail.lshape[data-pos^="right"]::after { left: 100%; }
    .rail-btn {
   width: 100%;
   border: none;
@@ -832,6 +824,7 @@ border-radius: 12px;
   border: none !important;
 }
 
+.furniture.basin { border-radius: 0 0 50% 50% / 0 0 100% 100%; padding: 0; }
 .furniture.tv {
   display: flex;
   align-items: center;
@@ -869,13 +862,7 @@ border-radius: 12px;
   background: #f8f8f8;
   clip-path: polygon(18% 0%, 82% 0%, 100% 100%, 0% 100%);
 }
-.chair-text {
-  display: inline-block;
-  transform-origin: center center;
-  position: relative;
-  z-index: 1;
-  margin-top: 10px;
-}
+.chair-text { position:absolute; left:50%; top:50%; margin:0; white-space:nowrap; width:max-content; line-height:1.12; pointer-events:none; }
 .front-triangle {
   position: absolute;
   top: -2px;
@@ -894,40 +881,56 @@ border-radius: 12px;
   transform-origin: center center;
   pointer-events: none;
 }
-.kuma-img {
-  position: absolute;
-  right: 40px;
-  bottom: 40px;
-  width: 120px;
-  opacity: 0.9;
-}
-.kuma-comment {
-  position: absolute;
-  right: 170px;
-  bottom: 90px;
-  font-size: 18px;
-  color: #9a755c;
-}
-.shape-picker { position: absolute; left: 32%; top: 8px; z-index: 31; font-size: 16px; }
-.shape-picker select { font: inherit; color: inherit; background: #fff; border: 1px solid #b89f8d; border-radius: 8px; padding: 6px; }
 .side-panel { overflow-y: auto; }
 .item-button { flex: 0 0 7%; min-height: 32px; }
 .furniture.curtain { background: transparent; border: none; padding: 0; }
 .curtain-icon { width: 100%; height: 100%; overflow: visible; pointer-events: none; }
 .toilet-label { line-height: 1.1; }
+    #screen-layout { overflow: auto; min-width: 0; }
+    .layout-wrap { min-width: 940px; }
+    .bed-rail-panel { background: #fbf8f4; }
+    .bed-rail-buttons { grid-template-columns: repeat(4, 1fr); }
+    .rail-btn { padding: 9px 2px; font-size: 14px; }
+    @media (max-width: 940px) {
+      .layout-canvas-wrap { left: 390px; }
+    }
+
+#screen-layout {background:#faf4ec;color:#684b37}
+.brand,.shape-picker {position:absolute;top:18px;z-index:31}
+.brand {left:5%;font-weight:700;font-size:23px;letter-spacing:.06em;border-bottom:1px solid #c18a58;padding-bottom:5px}
+.shape-picker,.shape-picker label {display:flex;align-items:center;gap:16px}
+.shape-picker {left:29%;font-size:18px;font-weight:600;height:39px}
+.shape-picker label{gap:8px;cursor:pointer;min-height:38px}
+.shape-picker input {appearance:none;-webkit-appearance:none;margin:0;width:23px;height:23px;border:2px solid #805d45;border-radius:5px;cursor:pointer;background:white}
+.shape-picker input:checked {background:#805d45}
+.shape-picker input:checked:after {display:block;content:"";width:6px;height:12px;border:solid white;border-width:0 2px 2px 0;transform:translate(6px,1px) rotate(45deg)}
+.side-panel {left:5%;top:78px;height:calc(100% - 105px);gap:7px}
+.item-button,.control-btn,.small-pill,.rail-btn {box-shadow:none;background:#fffdfb;border:1px solid #e7d9cd;color:#694b36;font-family:inherit;font-weight:600}
+.item-button {flex:1 0 34px;font-size:clamp(17px,1.45vw,22px);border-radius:32px}
+.layout-canvas-wrap {top:56px}
+.layout-canvas {border-color:#987b65}
+.top-buttons {top:15px}
+.selection-status {background:transparent;border-radius:0;border-bottom:1px solid #b98255;width:84px;color:#795438;padding:5px 0 11px;font-weight:500}
+.selection-status strong {font-size:19px;margin-top:6px}
+.control-delete {color:#ce787a;display:grid;place-items:center}
+button:hover {background:#fff8ef}
+@media(max-width:940px){.brand{left:30px}.shape-picker{left:246px}.top-buttons{left:690px;right:auto;white-space:nowrap}.small-pill{padding:10px 14px}}
   </style>
 </head>
 <body>
 
 <section id="screen-layout" class="screen active">
-  <label class="shape-picker">間取りの形 <select id="layoutShape" onchange="setLayoutShape(this.value)"><option value="rectangle">長方形（今の形）</option><option value="square">正方形</option></select></label>
+  <div class="brand">設えメーカー</div>
+  <div class="shape-picker" role="radiogroup" aria-label="間取りの形">間取りの形
+    <label><input type="radio" name="shape" value="rectangle" checked onchange="setLayoutShape(this.value)">長方形</label>
+    <label><input type="radio" name="shape" value="square" onchange="setLayoutShape(this.value)">正方形</label>
+  </div>
   <div class="top-buttons">
   <button class="small-pill" onclick="clearAllFurniture()">全部消す</button>
   <button class="small-pill" onclick="saveCurrentLayout()">保存する</button>
 </div>
 
-<div class="kuma-comment">快適に過ごせるといいなあ</div>
-<img src="assets/IMG_5841.PNG" class="kuma-img">
+
 
   <div class="layout-wrap">
     <div class="side-panel">
@@ -950,13 +953,28 @@ border-radius: 12px;
     <div id="layoutCanvas" class="layout-canvas">
       <!-- 家具がここに入る -->
 
-      <div id="selectionControls" class="controls">
-        <button class="control-btn control-delete" id="deleteBtn" onclick="deleteSelected(event)">🗑</button>
-        <button class="control-btn" id="rotateBtn" onclick="rotateSelected(event)">↻</button>
-        <button class="control-btn" id="plusBtn" onclick="resizeSelected(1.1, event)">＋</button>
-        <button class="control-btn" id="minusBtn" onclick="resizeSelected(0.9, event)">－</button>
-      </div>
     </div>
+    <div id="selectionControls" class="controls" role="group" aria-label="家具の操作">
+      <div class="selection-status" aria-live="polite">選択中<strong id="selectionName"></strong></div>
+      <button class="control-btn" id="plusBtn" aria-label="拡大" onclick="resizeSelected(1.1, event)">＋</button>
+      <button class="control-btn" id="minusBtn" aria-label="縮小" onclick="resizeSelected(0.9, event)">－</button>
+      <button class="control-btn" id="rotateBtn" aria-label="回転" onclick="rotateSelected(event)">↻</button>
+      <button class="control-btn control-delete" id="deleteBtn" aria-label="削除" onclick="deleteSelected(event)"><svg width="25" height="25" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6h18M9 6V3h6v3M5 6l1.5 15h11L19 6M10 10v7m4-7v7"/></svg></button>
+    </div>
+      <div id="bedRailPanel" class="bed-rail-panel soft-card">
+        
+    
+  <div class="bed-rail-buttons">
+  <button class="rail-btn" onclick="toggleBedRail('left-top')">左上 ON/OFF</button>
+  <button class="rail-btn" onclick="toggleBedRail('right-top')">右上 ON/OFF</button>
+  <button class="rail-btn" onclick="toggleBedRail('left-bottom')">左下 ON/OFF</button>
+  <button class="rail-btn" onclick="toggleBedRail('right-bottom')">右下 ON/OFF</button>
+</div>
+<div class="bed-rail-buttons">
+  <button class="rail-btn" onclick="setBedRailShape('left-top','lshape')">左上L字</button>
+  <button class="rail-btn" onclick="setBedRailShape('right-top','lshape')">右上L字</button>
+</div>
+        </div>
   </div>
 
   <!-- 👇ここ！！！ -->
@@ -974,24 +992,6 @@ border-radius: 12px;
 ></div>
 </div>
 
-      <div id="bedRailPanel" class="bed-rail-panel soft-card">
-        
-    
-  <div class="bed-rail-buttons">
-  <button class="rail-btn" onclick="toggleBedRail('left-top')">左上 ON/OFF</button>
-  <button class="rail-btn" onclick="toggleBedRail('right-top')">右上 ON/OFF</button>
-  <button class="rail-btn" onclick="toggleBedRail('left-bottom')">左下 ON/OFF</button>
-  <button class="rail-btn" onclick="toggleBedRail('right-bottom')">右下 ON/OFF</button>
-</div>
-<div class="bed-rail-buttons">
-  <button class="rail-btn" onclick="setBedRailShape('left-top','lshape')">左上L字</button>
-  <button class="rail-btn" onclick="setBedRailShape('right-top','lshape')">右上L字</button>
-</div>
-        </div>
-      </div>
-
-
-    </div>
   </div>
 </section>
   
@@ -1044,13 +1044,13 @@ item.dataset.baseHeight = config.height;
 
       if (config.className) item.classList.add(config.className);
 
-if (type === 'テレビ' || type === 'テーブル') {
+if (['テレビ', 'テーブル', '洗面台'].includes(type)) {
   item.innerHTML = `
     <span class="tv-label">${type}</span>
   `;
 } else if (type === 'カーテン') {
   item.innerHTML = `<svg class="curtain-icon" viewBox="0 0 160 24" preserveAspectRatio="none" aria-label="カーテン"><path d="M2 5 Q15 -1 28 5 T54 5 T80 5 T106 5 T132 5 T158 5 L158 19 Q145 25 132 19 T106 19 T80 19 T54 19 T28 19 T2 19 Z" fill="none" stroke="#555" stroke-width="2" vector-effect="non-scaling-stroke"/></svg>`;
-} else if (type === 'トイレ' || type === '洗面台') {
+} else if (type === 'トイレ') {
   item.innerHTML = `
     <div class="toilet-body">
       <svg class="toilet-icon" viewBox="0 0 100 100" aria-hidden="true">
@@ -1106,14 +1106,14 @@ item.addEventListener('click', (e) => {
 
 layoutCanvas.appendChild(item);
 
-if (type === 'テレビ' || type === 'テーブル') {
+if (['テレビ', 'テーブル', '洗面台'].includes(type)) {
   updateTvLabel(item);
 }
-if (type === 'トイレ' || type === '洗面台') {
+if (type === 'トイレ') {
   updateToiletSymbol(item);
 }
 if (type === 'イス' || type === '車椅子' || type === '歩行器') {
-  updateChairSymbol(item);
+  updateChairText(item);
 }
 if (type === 'ドア') {
   updateDoorSymbol(item);
@@ -1134,14 +1134,14 @@ selectItem(item);
 setHintText(type + 'をおいたよ！');
     }
 function updateTvLabel(item) {
-  if (!item || !['テレビ', 'テーブル'].includes(item.dataset.type)) return;
+  if (!item || !['テレビ', 'テーブル', '洗面台'].includes(item.dataset.type)) return;
   const label = item.querySelector('.tv-label');
   if (!label) return;
   const rotation = parseInt(item.dataset.rotation || '0', 10);
   const vertical = rotation === 90 || rotation === 270;
   label.style.position = 'absolute';
   label.style.left = '50%';
-  label.style.top = '50%';
+  label.style.top = item.dataset.type === '洗面台' ? '42%' : '50%';
   label.style.whiteSpace = 'nowrap';
   label.style.wordBreak = 'keep-all';
   label.style.flexShrink = '0';
@@ -1152,14 +1152,14 @@ function updateTvLabel(item) {
   label.style.lineHeight = '1.15';
   label.style.writingMode = vertical ? 'vertical-rl' : 'horizontal-tb';
   label.style.textOrientation = 'mixed';
-  const length = parseFloat(item.style.width) - 12;
+  const length = parseFloat(item.style.width) * (item.dataset.type === '洗面台' ? 0.8 : 1) - 12;
   const thickness = parseFloat(item.style.height) - 12;
   label.style.fontSize = Math.max(1, Math.min(18, length / item.dataset.type.length, thickness / 1.15)) + 'px';
   const angle = vertical ? -rotation : ([135, 180, 225].includes(rotation) ? 180 : 0);
   label.style.transform = `translate(-50%, -50%) rotate(${angle}deg)`;
 }
 function updateToiletSymbol(item) {
-  if (!item || !['トイレ', '洗面台'].includes(item.dataset.type)) return;
+  if (!item || item.dataset.type !== 'トイレ') return;
 
   const label = item.querySelector('.toilet-label');
   if (!label) return;
@@ -1174,26 +1174,6 @@ function updateToiletSymbol(item) {
 
   /* 文字だけ正面向き */
   label.style.transform = `translate(-50%, -50%) rotate(${-rotation}deg)`;
-}
-function updateChairSymbol(item) {
-  if (!item) return;
-  if (
-    item.dataset.type !== 'イス' &&
-    item.dataset.type !== '車椅子' &&
-    item.dataset.type !== '歩行器'
-  ) return;
-
-  const leg = item.querySelector('.chair-leg');
-  const border = item.querySelector('.chair-leg-border');
-
-  if (!leg || !border) return;
-
-  const rotation = parseInt(item.dataset.rotation || '0', 10);
-
-  const transform = `translate(-50%, -50%) rotate(${rotation}deg)`;
-
-  leg.style.transform = transform;
-  border.style.transform = transform; // ←これ追加が本体🔥
 }
 function updateDoorSymbol(item) {
   if (!item || item.dataset.type !== 'ドア') return;
@@ -1355,352 +1335,23 @@ function updateTansuLabel(item) {
   label.style.transform = `rotate(${-rotation}deg)`;
 }
 function updateBedRails(item) {
-  if (!item || item.dataset.type !== 'ベッド') return;
-
-  const lt = item.querySelector('.rail-lt');
-  const rt = item.querySelector('.rail-rt');
-  const lb = item.querySelector('.rail-lb');
-  const rb = item.querySelector('.rail-rb');
-
-  [lt, rt, lb, rb].forEach(rail => {
-    if (!rail) return;
-
-    rail.classList.remove('v-rail', 'h-rail', 'lshape', 'straight');
-
-    rail.style.left = '';
-    rail.style.right = '';
-    rail.style.top = '';
-    rail.style.bottom = '';
-    rail.style.width = '';
-    rail.style.height = '';
-    rail.style.background = '';
-    rail.style.position = '';
-    rail.style.transform = '';
-    rail.style.transformOrigin = '';
-
-    rail.style.removeProperty('--v');
-    rail.style.removeProperty('--h');
-    rail.style.removeProperty('--hx');
-    rail.style.removeProperty('--hy');
+  if (item.dataset.type !== 'ベッド') return;
+  const scale = Number(item.dataset.scale || 1);
+  const px = n => (n * scale) + 'px';
+  item.querySelectorAll('.bed-rail').forEach(rail => {
+    const [side, end] = rail.dataset.pos.split('-');
+    const bent = rail.dataset.shape === 'lshape';
+    rail.classList.toggle('lshape', bent);
+    rail.classList.toggle('v-rail', !bent);
+    rail.style[side] = px(-3);
+    rail.style[end] = px(-3);
+    rail.style.width = px(8);
+    rail.style.height = px(bent ? 82 : 80);
+    rail.style.setProperty('--bar', px(8));
+    rail.style.setProperty('--arm', px(30));
   });
-
-  const ltShape = lt?.dataset.shape || 'straight';
-  const rtShape = rt?.dataset.shape || 'straight';
-  const lbShape = lb?.dataset.shape || 'straight';
-  const rbShape = rb?.dataset.shape || 'straight';
-
-  // 0度の位置だけ使う
-  placeTopLeftRail(lt, ltShape === 'lshape');
-  placeTopRightRail(rt, rtShape === 'lshape');
-  placeBottomLeftRail(lb, lbShape === 'lshape');
-  placeBottomRightRail(rb, rbShape === 'lshape');
-}
-//↓これはえる字太くない
-function placeLeftTopRail270(rail, lshape = false) { 
-  if (!rail) return;
-
-  if (lshape) {
-    rail.classList.add('lshape');
-
-    rail.style.left = '78px';
-    rail.style.top = '-3px';
-    rail.style.width = '0';
-    rail.style.height = '0';
-    rail.style.background = 'transparent';
-    rail.style.position = 'absolute';
-
-    // 長い線を横向きに見せたい
-    rail.style.transform = 'rotate(90deg)';
-
-    rail.style.setProperty('--v', '82px');
-    rail.style.setProperty('--h', '20px');
-    rail.style.setProperty('--hx', '-20px');
-    rail.style.setProperty('--hy', '0px');
-  } else {
-    rail.classList.add('h-rail');
-    rail.style.left = '-3px';
-    rail.style.top = '-3px';
-    rail.style.width = '80px';
-  }
-}
-function placeTopLeftRail(rail, lshape = false) {
-  if (!rail) return;
-
-  if (lshape) {
-    rail.classList.add('lshape');
-
-    rail.style.left = '-3px';
-    rail.style.top = '-3px';
-    rail.style.width = '0';
-    rail.style.height = '0';
-    rail.style.background = 'transparent';
-
-    rail.style.setProperty('--v', '82px');
-    rail.style.setProperty('--h', '30px');
-    rail.style.setProperty('--hx', '-30px');
-    rail.style.setProperty('--hy', '74px');
-
-    rail.style.position = 'absolute';
-  } else {
-    rail.classList.add('v-rail');
-    rail.style.left = '-3px';
-    rail.style.top = '-3px';
-    rail.style.height = '80px';
-  }
-}
-function placeTopRightRail(rail, lshape = false) {
-  if (!rail) return;
-
-  if (lshape) {
-    rail.classList.add('lshape');
-
-    rail.style.left = 'calc(100% - 5px)';
-    rail.style.top = '-3px';
-
-    rail.style.width = '0';
-    rail.style.height = '0';
-    rail.style.background = 'transparent';
-    
-
-    rail.style.setProperty('--v', '82px');
-    rail.style.setProperty('--h', '30px');
-    rail.style.setProperty('--hx', '0px');   // ←ここ修正！
-    rail.style.setProperty('--hy', '74px');
-
-    rail.style.position = 'absolute';
-  } else {
-    rail.classList.add('v-rail');
-    rail.style.right = '-3px';
-    rail.style.top = '-3px';
-    rail.style.height = '80px';
-  }
-}
-function placeTopRightRail180(rail, lshape = false) {
-  if (!rail) return;
-
-  if (lshape) {
-    rail.classList.add('lshape');
-
-    rail.style.left = 'calc(100% - 5px)';
-    rail.style.top = '-3px';
-    rail.style.width = '0';
-    rail.style.height = '0';
-    rail.style.background = 'transparent';
-    
-
-
-    rail.style.setProperty('--v', '82px');
-    rail.style.setProperty('--h', '30px');
-    rail.style.setProperty('--hx', '0px');
-    rail.style.setProperty('--hy', '74px');
-
-    rail.style.position = 'absolute';
-  } else {
-    rail.classList.add('v-rail');
-    rail.style.right = '-3px';
-    rail.style.top = '-3px';
-    rail.style.height = '80px';
-  }
-}
-function placeBottomLeftRail(rail, lshape = false) {
-  if (!rail) return;
-
-  if (lshape) {
-    rail.classList.add('lshape');
-    rail.style.left = '-3px';
-    rail.style.bottom = '-3px';
-    rail.style.width = '0';
-    rail.style.height = '0';
-    rail.style.background = 'transparent';
-    rail.style.position = 'absolute';
-    rail.style.transform = 'rotate(270deg)';
-
-    rail.style.setProperty('--v', '82px');
-    rail.style.setProperty('--h', '30px');
-    rail.style.setProperty('--hx', '-30px');
-    rail.style.setProperty('--hy', '74px');
-  } else {
-    rail.classList.add('v-rail');
-    rail.style.left = '-3px';
-    rail.style.bottom = '-3px';
-    rail.style.height = '80px';
-  }
-}
-function placeBottomLeftRail180(rail, lshape = false) {
-  if (!rail) return;
-
-  if (lshape) {
-    rail.classList.add('lshape');
-    rail.style.left = '5px';
-    rail.style.bottom = '-3px';
-    rail.style.width = '0';
-    rail.style.height = '0';
-    rail.style.background = 'transparent';
-    rail.style.position = 'absolute';
-    rail.style.transform = 'rotate(180deg)';
-
-    rail.style.setProperty('--v', '82px');
-    rail.style.setProperty('--h', '20px');
-    rail.style.setProperty('--hx', '7px');
-    rail.style.setProperty('--hy', '74px');
-  } else {
-    rail.classList.add('v-rail');
-    rail.style.left = '-3px';
-    rail.style.bottom = '-3px';
-    rail.style.height = '80px';
-  }
-}
-function placeBottomRightRail(rail, lshape = false) {
-  if (!rail) return;
-
-  if (lshape) {
-    rail.classList.add('lshape');
-    rail.style.right = '-3px';
-    rail.style.bottom = '-3px';
-    rail.style.width = '0';
-    rail.style.height = '0';
-    rail.style.background = 'transparent';
-    rail.style.position = 'absolute';
-    rail.style.transform = 'rotate(180deg)';
-
-    rail.style.setProperty('--v', '82px');
-    rail.style.setProperty('--h', '30px');
-    rail.style.setProperty('--hx', '-25px');
-    rail.style.setProperty('--hy', '74px');
-  } else {
-    rail.classList.add('v-rail');
-    rail.style.right = '-3px';
-    rail.style.bottom = '-3px';
-    rail.style.height = '80px';
-  }
 }
 
-function placeLeftTopRail(rail, lshape = false) {
-  if (!rail) return;
-
-  if (lshape) {
-    rail.classList.add('lshape');
-    rail.style.left = '-3px';
-    rail.style.top = '-3px';
-    rail.style.width = '0';
-    rail.style.height = '0';
-    rail.style.background = 'transparent';
-    rail.style.position = 'absolute';
-    rail.style.transform = 'rotate(0deg)';
-
-    rail.style.setProperty('--v', '82px');
-    rail.style.setProperty('--h', '30px');
-    rail.style.setProperty('--hx', '-30px');
-    rail.style.setProperty('--hy', '74px');
-  } else {
-    rail.classList.add('h-rail');
-    rail.style.left = '-3px';
-    rail.style.top = '-3px';
-    rail.style.width = '80px';
-  }
-}
-
-function placeLeftBottomRail(rail, lshape = false) {
-  if (!rail) return;
-
-  if (lshape) {
-    rail.classList.add('lshape');
-    rail.style.left = '-3px';
-    rail.style.bottom = '-3px';
-    rail.style.width = '0';
-    rail.style.height = '0';
-    rail.style.background = 'transparent';
-    rail.style.position = 'absolute';
-    rail.style.transform = 'rotate(270deg)';
-
-    rail.style.setProperty('--v', '82px');
-    rail.style.setProperty('--h', '30px');
-    rail.style.setProperty('--hx', '-30px');
-    rail.style.setProperty('--hy', '74px');
-  } else {
-    rail.classList.add('h-rail');
-    rail.style.left = '-3px';
-    rail.style.bottom = '-3px';
-    rail.style.width = '80px';
-  }
-}
-
-function placeRightTopRail(rail, lshape = false) {
-  if (!rail) return;
-
-  if (lshape) {
-    rail.classList.add('lshape');
-    rail.style.right = '-3px';
-    rail.style.top = '-3px';
-    rail.style.width = '0';
-    rail.style.height = '0';
-    rail.style.background = 'transparent';
-    rail.style.position = 'absolute';
-    rail.style.transform = 'rotate(90deg)';
-
-    rail.style.setProperty('--v', '82px');
-    rail.style.setProperty('--h', '30px');
-    rail.style.setProperty('--hx', '-30px');
-    rail.style.setProperty('--hy', '75px');
-  } else {
-    rail.classList.add('h-rail');
-    rail.style.right = '-3px';
-    rail.style.top = '-3px';
-    rail.style.width = '80px';
-  }
-}
-
-function placeRightBottomRail(rail, lshape = false) {
-  if (!rail) return;
-
-  if (lshape) {
-    rail.classList.add('lshape');
-    rail.style.right = '-3px';
-    rail.style.bottom = '5px';
-    rail.style.width = '0';
-    rail.style.height = '0';
-    rail.style.background = 'transparent';
-    rail.style.position = 'absolute';
-    rail.style.transformOrigin = 'top right';
-    rail.style.transform = 'rotate(90deg)';
-
-    rail.style.setProperty('--v', '82px');
-    rail.style.setProperty('--h', '30px');
-    rail.style.setProperty('--hx', '0px');
-    rail.style.setProperty('--hy', '75px');
-  } else {
-    rail.classList.add('h-rail');
-    rail.style.right = '-3px';
-    rail.style.bottom = '-3px';
-    rail.style.width = '80px';
-  }
-}
-function placeRightTopRail270(rail, lshape = false) {
-  if (!rail) return;
-
-  if (lshape) {
-    rail.classList.add('lshape');
-
-    rail.style.right = '-3px';
-    rail.style.top = '-3px';
-    rail.style.width = '0';
-    rail.style.height = '0';
-    rail.style.background = 'transparent';
-    rail.style.position = 'absolute';
-
-    rail.style.transform = 'rotate(0deg)';
-
-    rail.style.setProperty('--v', '82px');
-    rail.style.setProperty('--h', '20px');
-    rail.style.setProperty('--hx', '0px');
-    rail.style.setProperty('--hy', '75px');
-  } else {
-    rail.classList.add('h-rail');
-    rail.style.right = '-3px';
-    rail.style.top = '-3px';
-    rail.style.width = '80px';
-  }
-}
     function getFurnitureConfig(type) {
       switch (type) {
         case 'テレビ':
@@ -1720,7 +1371,7 @@ function placeRightTopRail270(rail, lshape = false) {
         case 'カーテン':
           return { width: 160, height: 24, label: '', className: 'curtain' };
         case '洗面台':
-          return { width: 96, height: 106, label: '洗面台', className: 'toilet' };
+          return { width: 120, height: 60, label: '洗面台', className: 'basin' };
         case 'トイレ':
   return { width: 96, height: 106, label: 'トイレ', className: 'toilet' };
   　　　　　　return { width: 110, height: 86, label: '窓', className: 'window' };
@@ -1744,97 +1395,17 @@ function placeRightTopRail270(rail, lshape = false) {
     function clearSelection() {
       document.querySelectorAll('.furniture').forEach(el => el.classList.remove('selected'));
       selectedItem = null;
-      selectionControls.classList.remove('show');
+      updateControls();
       bedRailPanel.classList.remove('show');
     }
 
-   function updateControls() {
-  if (!selectedItem) {
-    selectionControls.classList.remove('show');
-    return;
-  }
+    function updateControls() {
+      selectionControls.classList.toggle('show', Boolean(selectedItem));
+      const name = document.getElementById('selectionName');
+      const type = selectedItem?.dataset.type || '';
+      if (name.textContent !== type) name.textContent = type;
+    }
 
-  const itemRect = selectedItem.getBoundingClientRect();
-  const canvasRect = layoutCanvas.getBoundingClientRect();
-
-  const left = itemRect.left - canvasRect.left;
-  const top = itemRect.top - canvasRect.top;
-  const width = itemRect.width;
-  const height = itemRect.height;
-
-  const canvasWidth = layoutCanvas.clientWidth;
-  const canvasHeight = layoutCanvas.clientHeight;
-
-  selectionControls.classList.add('show');
-
-  selectionControls.style.left = left + 'px';
-  selectionControls.style.top = top + 'px';
-  selectionControls.style.width = width + 'px';
-  selectionControls.style.height = height + 'px';
-
-  const deleteBtn = document.getElementById('deleteBtn');
-  const rotateBtn = document.getElementById('rotateBtn');
-  const plusBtn = document.getElementById('plusBtn');
-  const minusBtn = document.getElementById('minusBtn');
-
-  // 細いカーテンでも4つのボタンが重ならない独立した操作列。
-  const buttons = [deleteBtn, rotateBtn, minusBtn, plusBtn];
-  buttons.forEach(btn => { btn.style.left = ''; btn.style.right = ''; btn.style.top = ''; btn.style.bottom = ''; });
-  if (selectedItem.dataset.type === 'カーテン') {
-    const toolbarWidth = 234;
-    const toolbarLeft = Math.max(0, Math.min(left + width / 2 - toolbarWidth / 2, canvasWidth - toolbarWidth));
-    const toolbarTop = top >= 64 ? top - 64 : Math.min(canvasHeight - 54, top + height + 10);
-    selectionControls.style.left = toolbarLeft + 'px';
-    selectionControls.style.top = toolbarTop + 'px';
-    selectionControls.style.width = toolbarWidth + 'px';
-    selectionControls.style.height = '54px';
-    buttons.forEach((btn, index) => { btn.style.left = (index * 60) + 'px'; btn.style.top = '0'; });
-    return;
-  }
-  let deleteLeft = -58;
-  let deleteTop = -18;
-
-  let rotateRight = -58;
-  let rotateTop = -18;
-
-  let plusRight = -58;
-  let plusBottom = -18;
-
-  let minusLeft = -58;
-  let minusBottom = -18;
-
-  if (left < 60) {
-    deleteLeft = 0;
-    minusLeft = 0;
-  }
-
-  if (top < 40) {
-    deleteTop = height + 6;
-    rotateTop = height + 6;
-  }
-
-  if (left + width > canvasWidth - 60) {
-    rotateRight = 0;
-    plusRight = 0;
-  }
-
-  if (top + height > canvasHeight - 60) {
-    plusBottom = height + 6;
-    minusBottom = height + 6;
-  }
-
-  deleteBtn.style.left = deleteLeft + 'px';
-  deleteBtn.style.top = deleteTop + 'px';
-
-  rotateBtn.style.right = rotateRight + 'px';
-  rotateBtn.style.top = rotateTop + 'px';
-
-  plusBtn.style.right = plusRight + 'px';
-  plusBtn.style.bottom = plusBottom + 'px';
-
-  minusBtn.style.left = minusLeft + 'px';
-  minusBtn.style.bottom = minusBottom + 'px';
-}
    function deleteSelected(e) {
   if (e) e.stopPropagation();
   if (!selectedItem) return;
@@ -1892,11 +1463,10 @@ if (
 
   updateTvLabel(selectedItem);
   updateToiletSymbol(selectedItem);
-  updateChairSymbol(selectedItem);
+  updateChairText(selectedItem);
   updateDoorSymbol(selectedItem);
   updateWindowSymbol(selectedItem);
   updateTansuLabel(selectedItem);
-  updateChairText(selectedItem);
   updateControls();
   updateBedRailPanel();
   setHintText('くるっと まわせるよ！');
@@ -1925,21 +1495,25 @@ function rotateBed(item) {
   setHintText('くるっと まわせるよ！');
 }
 function updateChairText(item) {
-  if (!item) return;
-
-  if (
-    item.dataset.type !== 'イス' &&
-    item.dataset.type !== '車椅子' &&
-    item.dataset.type !== '歩行器'
-  ) return;
-
-  const text = item.querySelector('.chair-text');
-  if (!text) return;
-
-  const rotation = parseInt(item.dataset.rotation || '0', 10);
-
-  // 親の回転を打ち消す
-  text.style.transform = `rotate(${-rotation}deg)`;
+  const label = item.querySelector('.chair-text');
+  if (!label) return;
+  const side = Math.min(parseFloat(item.style.width), parseFloat(item.style.height));
+  const angle = Number(item.dataset.rotation || 0);
+  const rad = angle * Math.PI / 180;
+  const c = Math.abs(Math.cos(rad)), d = Math.abs(Math.sin(rad));
+  const arrow = item.querySelector('.front-triangle');
+  const inset = arrow ? side * 0.16 : 0;
+  if (arrow) {
+    arrow.style.borderBottomWidth = inset + 'px';
+    arrow.style.borderLeftWidth = arrow.style.borderRightWidth = side * 0.11 + 'px';
+  }
+  // 水平に保った文字の四隅が、回転した枠と方向マークに収まる寸法
+  const n = label.textContent.length;
+  const room = side - 7;
+  const size = Math.min(side * 0.31, room / (n*c + 1.18*d),
+                        (room - inset) / (n*d + 1.18*c));
+  label.style.fontSize = size + 'px';
+  label.style.transform = 'translate(-50%, -50%) translateY(' + inset/2 + 'px) rotate(' + (-angle) + 'deg)';
 }
 function resizeSelected(rate, e) {
   if (e) e.stopPropagation();
@@ -1964,9 +1538,10 @@ selectedItem.style.width = (naturalWidth * scale) + 'px';
 selectedItem.style.height = (selectedItem.dataset.type === 'カーテン' ? naturalHeight : naturalHeight * scale) + 'px';
 
   keepItemInsideCanvas(selectedItem);
+updateBedRails(selectedItem);
 updateTvLabel(selectedItem);
 updateToiletSymbol(selectedItem);
-updateChairSymbol(selectedItem);
+updateChairText(selectedItem);
 updateDoorSymbol(selectedItem);
 updateWindowSymbol(selectedItem);
 updateControls();
@@ -2096,7 +1671,7 @@ function saveCurrentLayout() {
   }, 50);
 }
 function updateToiletInnerRotation(item) {
-  if (!item || !['トイレ', '洗面台'].includes(item.dataset.type)) return;
+  if (!item || item.dataset.type !== 'トイレ') return;
 
   const inner = item.querySelector('.toilet-inner');
   if (!inner) return;
